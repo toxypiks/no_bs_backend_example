@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from database.database_interface import DatabaseInterface
 from database.database_login import DatabaseLogin
 from config.backend_config import Config
+from token_handler import TokenHandler
 
 from routers.session import Session
 
@@ -24,7 +25,8 @@ class Backend:
     def __init__(self,
                  dbi: DatabaseInterface,
                  db_login: DatabaseLogin,
-                 config: Config):
+                 config: Config,
+                 token_handler: TokenHandler):
         """
         Constructs all necessary attributes for the backend object.
 
@@ -55,7 +57,7 @@ class Backend:
         API_PREFIX = config.api_prefix
 
         #set up routers
-        session_router = Session(db_login)
+        session_router = Session(db_login, token_handler)
         self.app.include_router(session_router.get_router())
         #self.app.include_router(session_router.get_logout_router())
 

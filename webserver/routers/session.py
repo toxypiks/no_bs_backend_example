@@ -10,11 +10,14 @@ from models.user_login import UserLogin
 from database.database_login import DatabaseLogin
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
+from token_handler import TokenHandler
 
 class Session:
     def __init__(self,
-                 login_db: DatabaseLogin):
+                 login_db: DatabaseLogin,
+                 token_handler: TokenHandler):
         self.login_db = login_db
+        self.token_handler = token_handler
         self._router = APIRouter(
             prefix="/session",
             tags=['session'],
@@ -44,14 +47,11 @@ class Session:
     def login(self, user: UserLogin):
         if (self.login_db.login(user)):
             # login succesful -> create token
-            #access_token = self.token_handler.create_access_token(user.username)
-            #json_compatible_item_data = jsonable_encoder(
-            #    {"token": access_token}
-            #)
-            #return JSONResponse(content=json_compatible_item_data)
-            return JSONResponse(
-            content='{"msg":"login successful!"}',
-            status_code=200)
+            access_token = self.token_handler.create_access_token(user.username)
+            json_compatible_item_data = jsonable_encoder(
+                {"token": access_token}
+            )
+            return JSONResponse(content=json_compatible_item_data)
         return JSONResponse(
             content='{"msg":"username or password is incorrect"}',
             status_code=401)
