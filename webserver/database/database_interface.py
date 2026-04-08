@@ -72,3 +72,11 @@ class DatabasePostgresSession(DatabaseInterface):
             for value in conn.execute("SELECT * FROM users;"):
                 data.append(value)
         return data
+
+    def logout(self, username):
+        if username in self.user_session.keys():
+            del self.user_session[username]
+            for user in self.user_session:
+                print(user)
+            return True
+        return False

@@ -11,6 +11,8 @@ from database.database_login import DatabaseLogin
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from token_handler import TokenHandler
+from middleware.role_management import RoleManagement, RoleManagementWrapper
+
 
 class Session:
     def __init__(self,
@@ -18,6 +20,8 @@ class Session:
                  token_handler: TokenHandler):
         self.login_db = login_db
         self.token_handler = token_handler
+        role_manager = RoleManagement(token_handler)
+        jwt_role_check = RoleManagementWrapper(role_manager)
         self._router = APIRouter(
             prefix="/session",
             tags=['session'],
@@ -30,7 +34,7 @@ class Session:
         self._router_logout = APIRouter(
             prefix="/session_logout",
             tags=['session_logout'],
-            # dependencies=[Depends(jwt_role_check)]
+            dependencies=[Depends(jwt_role_check)]
         )
         self._router_logout.add_api_route(
             "/logout",
